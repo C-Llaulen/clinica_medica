@@ -1,218 +1,986 @@
-{% extends 'pacientes/base.html' %}
-
-{% block contenido %}
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card card-medica p-3 border-start border-4 border-primary">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-primary-subtle p-3 me-3 text-primary">
-                    <i class="bi bi-people-fill fs-4"></i>
-                </div>
-                <div>
-                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Fichas Clínicas</small>
-                    <h4 class="mb-0 fw-bold" id="kpiTotal">0</h4>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-medica p-3 border-start border-4 border-success">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-success-subtle p-3 me-3 text-success">
-                    <i class="bi bi-clipboard2-pulse-fill fs-4"></i>
-                </div>
-                <div>
-                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Módulo de Atención</small>
-                    <h6 class="mb-0 fw-bold text-dark">Consulta General / Box</h6>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card card-medica p-3 border-start border-4 border-info">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-info-subtle p-3 me-3 text-info">
-                    <i class="bi bi-shield-lock-fill fs-4"></i>
-                </div>
-                <div>
-                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Protocolo de Ficha</small>
-                    <h6 class="mb-0 fw-bold text-dark">Ley 20.584 - Confidencial</h6>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card card-medica">
-    <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-            <h5 class="mb-0 fw-bold text-dark">
-                <i class="bi bi-hospital text-teal me-2" style="color: #0f766e;"></i>Registro y Control de Pacientes
-            </h5>
-            <small class="text-muted">Consulta, alta y seguimiento de atenciones médicas ambulatorias</small>
-        </div>
-
-        <div class="d-flex align-items-center gap-2">
-            <div class="input-group input-group-sm" style="max-width: 240px;">
-                <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" id="filtroBusqueda" class="form-control" placeholder="Buscar por RUT o nombre...">
-            </div>
-            <a href="{% url 'crear_paciente' %}" class="btn btn-clinico btn-sm px-3 shadow-sm text-nowrap">
-                <i class="bi bi-person-plus-fill me-1"></i> + Nuevo Ingreso Clínico
-            </a>
-        </div>
-    </div>
-
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="tablaPacientes">
-                <thead class="table-light border-bottom text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">
-                    <tr>
-                        <th class="ps-4">RUT</th>
-                        <th>Nombre del Paciente</th>
-                        <th>Edad</th>
-                        <th>Género</th>
-                        <th>Contacto</th>
-                        <th>Diagnóstico</th>
-                        <th>Arancel</th>
-                        <th class="text-center pe-4">Acción</th>
-                    </tr>
-                </thead>
-                <tbody id="tbodyPacientes">
-                    <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-                            Cargando registros clínicos...
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="card-footer bg-light border-top py-2 px-4 d-flex justify-content-between align-items-center">
-        <small class="text-muted" id="conteoPacientes">0 pacientes registrados</small>
-        <small class="text-muted">
-            <i class="bi bi-shield-check text-success me-1"></i>Información médica confidencial y reservada
-        </small>
-    </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', async () => {
-        const token = sessionStorage.getItem('token');
-        if (!token) {
-            window.location.href = "{% url 'login' %}";
-            return;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro y Control de Pacientes - Centro Médico Metropolitano</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --teal-dark: #0F3D46;
+            --teal-primary: #148D8D;
+            --teal-accent: #4CC9A6;
+            --bg-soft: #E6F7F5;
+            --bg-page: #F7FAFA;
+            --text-dark: #0F2933;
+            --text-muted: #64748B;
+            --border-light: #E2E8F0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
         }
 
-        const tbody = document.getElementById('tbodyPacientes');
-        const conteo = document.getElementById('conteoPacientes');
-        const kpiTotal = document.getElementById('kpiTotal');
-        const inputBuscar = document.getElementById('filtroBusqueda');
-        let listaPacientesGlobal = [];
+        .sidebar {
+            width: 250px;
+            background: var(--teal-dark);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px 0;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 20;
+            overflow: hidden;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(76, 201, 166, 0.16);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sidebar-brand h2 {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .sidebar-sub {
+            font-size: 11px;
+            color: #94B8BE;
+            padding: 10px 8px 18px;
+        }
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            z-index: 2;
+        }
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .nav-item a:hover {
+            background: rgba(255,255,255,0.08);
+            color: #FFFFFF;
+        }
+        .nav-item.active a {
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(20, 141, 141, 0.35);
+        }
+        .sidebar-illustration {
+            margin: 0 -16px;
+            line-height: 0;
+            pointer-events: none;
+        }
 
-        function renderizarFilas(pacientes) {
-            tbody.innerHTML = '';
+        .main-wrapper {
+            margin-left: 250px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
 
-            if (pacientes.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
-                            <i class="bi bi-folder-x fs-2 d-block mb-2 text-secondary"></i>
-                            No se encontraron registros de pacientes coincidentes.
-                        </td>
-                    </tr>
-                `;
+        .topbar {
+            background: var(--teal-dark);
+            height: 64px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+            color: #FFFFFF;
+        }
+        .session-pill {
+            background: #FFFFFF;
+            color: var(--teal-dark);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10B981;
+            border-radius: 50%;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.12);
+            color: #FFFFFF;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover { background: rgba(239, 68, 68, 0.85); border-color: transparent; }
+
+        .hero-banner {
+            background: linear-gradient(90deg, #EDF8F7 0%, #D9F1EF 100%);
+            padding: 26px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #D1EAE8;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-icon {
+            width: 50px;
+            height: 50px;
+            background: #CBEBE8;
+            color: var(--teal-primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .hero-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+        .hero-text p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .hero-illustration {
+            position: absolute;
+            right: 20px;
+            bottom: -4px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .content-body {
+            padding: 24px 32px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .kpi-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 14px rgba(15, 61, 70, 0.04);
+        }
+        .kpi-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .kpi-icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-soft);
+            color: var(--teal-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+        .kpi-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .kpi-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--teal-dark);
+            margin-top: 2px;
+        }
+        .kpi-watermark {
+            font-size: 32px;
+            color: #CBD5E1;
+            opacity: 0.45;
+        }
+
+        .table-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 16px rgba(15, 61, 70, 0.05);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .table-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .table-title-wrap i {
+            color: var(--teal-primary);
+            font-size: 20px;
+        }
+        .table-title-wrap h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+        .table-title-wrap p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .table-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            font-size: 13px;
+        }
+        .search-box input {
+            padding: 9px 14px 9px 36px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            font-size: 13px;
+            width: 240px;
+            background: #F8FAFC;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--teal-primary);
+            background: #FFFFFF;
+        }
+        .btn-new {
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(20, 141, 141, 0.25);
+            transition: background 0.2s;
+        }
+        .btn-new:hover { background: var(--teal-dark); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #F8FAFC;
+            text-align: left;
+            padding: 13px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--teal-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 1px solid var(--border-light);
+        }
+        td {
+            padding: 15px 20px;
+            font-size: 14px;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+        tr:hover td { background: #F9FDFD; }
+        .badge-gender {
+            background: #E2E8F0;
+            color: var(--teal-dark);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 4px 9px;
+            border-radius: 6px;
+        }
+        .arancel-text {
+            color: #0D9488;
+            font-weight: 700;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-ficha {
+            border: 1.5px solid #148D8D;
+            background: #E6F7F5;
+            color: #0F3D46;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-ficha:hover { background: #148D8D; color: #FFFFFF; }
+        .btn-edit {
+            border: 1.5px solid #3B82F6;
+            background: #EFF6FF;
+            color: #1D4ED8;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-edit:hover { background: #3B82F6; color: #FFFFFF; }
+        .btn-delete {
+            border: 1.5px solid #EF4444;
+            background: #FEF2F2;
+            color: #DC2626;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-delete:hover { background: #EF4444; color: #FFFFFF; }
+
+        .table-footer {
+            padding: 14px 24px;
+            background: #F8FAFC;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 61, 70, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-card {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 540px;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .modal-header h3 { font-size: 18px; color: var(--teal-dark); }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: span 2; }
+        .form-group label { font-size: 12.5px; font-weight: 600; color: var(--teal-dark); }
+        .form-group input, .form-group textarea {
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 9px;
+            font-size: 13.5px;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--teal-primary);
+        }
+
+        .ficha-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-soft);
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+        .ficha-avatar {
+            width: 54px;
+            height: 54px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .ficha-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 4px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 14px;
+        }
+        .ficha-row span:first-child {
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ficha-row span:last-child {
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main-wrapper { margin-left: 0; }
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+                        <path d="M14 4H22V14H32V22H22V32H14V22H4V14H14V4Z" fill="#4CC9A6"/>
+                        <path d="M6 18H13L15.5 13L18.5 23L21 16L23 18H30" stroke="#0F3D46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h2>Centro Médico<br>Metropolitano</h2>
+            </div>
+            <p class="sidebar-sub">Sistema Integrado de Fichas Clínicas</p>
+
+            <ul class="nav-menu">
+                <li class="nav-item active"><a href="/"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li class="nav-item"><a href="/crear/"><i class="fa-solid fa-user-plus"></i> Pacientes</a></li>
+                <li class="nav-item"><a onclick="abrirPrimeraFicha()"><i class="fa-solid fa-file-medical"></i> Fichas Clínicas</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-illustration">
+            <svg width="250" height="125" viewBox="0 0 250 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="65" y="42" width="120" height="83" rx="6" fill="#174D57"/>
+                <rect x="95" y="26" width="60" height="22" rx="4" fill="#1C5C68"/>
+                <rect x="121" y="30" width="8" height="14" rx="1.5" fill="#4CC9A6"/>
+                <rect x="118" y="33" width="14" height="8" rx="1.5" fill="#4CC9A6"/>
+                <rect x="82" y="56" width="16" height="12" rx="2" fill="#236D7A"/>
+                <rect x="117" y="56" width="16" height="12" rx="2" fill="#236D7A"/>
+                <rect x="152" y="56" width="16" height="12" rx="2" fill="#236D7A"/>
+                <rect x="82" y="76" width="16" height="12" rx="2" fill="#236D7A"/>
+                <rect x="117" y="76" width="16" height="12" rx="2" fill="#236D7A"/>
+                <rect x="152" y="76" width="16" height="12" rx="2" fill="#236D7A"/>
+                <path d="M0 125C15 85 45 70 75 82C55 104 30 118 0 125Z" fill="#148D8D" fill-opacity="0.65"/>
+                <path d="M250 125C235 85 205 70 175 82C195 104 220 118 250 125Z" fill="#148D8D" fill-opacity="0.65"/>
+            </svg>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="session-pill">
+                <i class="fa-solid fa-user-doctor" style="color: var(--teal-primary);"></i>
+                <span id="userLabel">Sesión Clínica Activa</span>
+                <span class="status-dot"></span>
+            </div>
+            <button class="btn-logout" onclick="cerrarSesion()">
+                <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+            </button>
+        </header>
+
+        <section class="hero-banner">
+            <div class="hero-left">
+                <div class="hero-icon">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+                <div class="hero-text">
+                    <h1>Registro y Control de Pacientes</h1>
+                    <p>Consulta, alta y seguimiento de atenciones médicas ambulatorias</p>
+                </div>
+            </div>
+
+            <div class="hero-illustration">
+                <svg width="460" height="96" viewBox="0 0 460 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 54H130L142 36L154 74L168 20L180 62L188 54H265" stroke="#4CC9A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="275" y="22" width="145" height="74" rx="8" fill="#B2DFDB" fill-opacity="0.7"/>
+                    <rect x="315" y="8" width="65" height="18" rx="4" fill="#80CBC4" fill-opacity="0.8"/>
+                    <rect x="344" y="11" width="7" height="12" rx="1.5" fill="#148D8D"/>
+                    <rect x="341.5" y="13.5" width="12" height="7" rx="1.5" fill="#148D8D"/>
+                    <rect x="292" y="34" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="322" y="34" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="352" y="34" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="382" y="34" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="292" y="54" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="322" y="54" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="352" y="54" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <rect x="382" y="54" width="20" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.8"/>
+                    <path d="M405 96C415 65 438 55 460 65V96H405Z" fill="#148D8D" fill-opacity="0.5"/>
+                    <path d="M255 96C265 72 285 65 305 76V96H255Z" fill="#4CC9A6" fill-opacity="0.6"/>
+                </svg>
+            </div>
+        </section>
+
+        <main class="content-body">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <div class="kpi-icon-circle"><i class="fa-solid fa-users"></i></div>
+                        <div class="kpi-info">
+                            <span>Fichas Clínicas</span>
+                            <h3 id="totalPacientesKpi">0</h3>
+                        </div>
+                    </div>
+                    <i class="fa-regular fa-file-lines kpi-watermark"></i>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <div class="kpi-icon-circle"><i class="fa-solid fa-stethoscope"></i></div>
+                        <div class="kpi-info">
+                            <span>Módulo de Atención</span>
+                            <h3>Consulta General / Box</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <div class="kpi-icon-circle"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="kpi-info">
+                            <span>Protocolo de Ficha</span>
+                            <h3>Ley 20.584 - Confidencial</h3>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-lock kpi-watermark"></i>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="table-title-wrap">
+                        <i class="fa-solid fa-hospital-user"></i>
+                        <div>
+                            <h2>Pacientes Registrados</h2>
+                            <p>Listado de pacientes y su estado de atención</p>
+                        </div>
+                    </div>
+
+                    <div class="table-actions">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="buscadorInput" placeholder="Buscar por RUT o nombre...">
+                        </div>
+                        <a href="/crear/" class="btn-new">
+                            <i class="fa-solid fa-plus"></i> Nuevo Ingreso Clínico
+                        </a>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Nombre del Paciente</th>
+                                <th>Edad</th>
+                                <th>Género</th>
+                                <th>Diagnóstico</th>
+                                <th>Arancel</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPacientesBody">
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding: 30px; color: #64748B;">
+                                    Cargando fichas clínicas...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="contadorFooter">0 paciente(s) registrado(s)</span>
+                    <span><i class="fa-solid fa-shield-halved" style="color: var(--teal-primary);"></i> Información médica confidencial y reservada</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modalFicha">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-medical" style="color: var(--teal-primary);"></i> Ficha Clínica del Paciente</h3>
+                <button onclick="cerrarModalFicha()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
+            </div>
+            <div class="ficha-profile">
+                <div class="ficha-avatar"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <h4 id="fichaNombre" style="font-size:18px; color:var(--teal-dark);">Nombre Paciente</h4>
+                    <p id="fichaSub" style="font-size:13px; color:var(--text-muted); margin-top:2px;">RUT: - | Edad: -</p>
+                </div>
+            </div>
+            <div>
+                <div class="ficha-row">
+                    <span><i class="fa-solid fa-stethoscope" style="color:var(--teal-primary);"></i> Diagnóstico</span>
+                    <span id="fichaDiagnostico">-</span>
+                </div>
+                <div class="ficha-row">
+                    <span><i class="fa-solid fa-receipt" style="color:var(--teal-primary);"></i> Arancel</span>
+                    <span id="fichaArancel" style="color:#0D9488;">$0</span>
+                </div>
+                <div class="ficha-row">
+                    <span><i class="fa-solid fa-shield-halved" style="color:var(--teal-primary);"></i> Protocolo</span>
+                    <span>Ley 20.584 - Activo</span>
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                <button type="button" onclick="cerrarModalFicha()" style="padding:9px 18px; border:none; border-radius:8px; background:var(--teal-primary); color:#fff; font-weight:600; cursor:pointer;">Cerrar Ficha</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color: var(--teal-primary);"></i> Editar Ficha Clínica</h3>
+                <button onclick="cerrarModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
+            </div>
+            <form id="formEditarPaciente">
+                <input type="hidden" id="editId">
+                <div class="modal-grid">
+                    <div class="form-group">
+                        <label>RUT *</label>
+                        <input type="text" id="editRut" maxlength="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="editNombre" maxlength="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Edad *</label>
+                        <input type="number" id="editEdad" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arancel ($) *</label>
+                        <input type="number" id="editCosto" min="0" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Diagnóstico *</label>
+                        <textarea id="editDiagnostico" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" onclick="cerrarModal()" style="padding:8px 16px; border:1px solid #CBD5E1; border-radius:8px; background:#fff; cursor:pointer;">Cancelar</button>
+                    <button type="submit" style="padding:8px 16px; border:none; border-radius:8px; background:var(--teal-primary); color:#fff; font-weight:600; cursor:pointer;">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastMsg" style="display:none; position:fixed; bottom:24px; right:24px; background:var(--teal-dark); color:#fff; padding:14px 20px; border-radius:12px; font-size:13.5px; font-weight:500; box-shadow:0 10px 25px rgba(0,0,0,0.2); z-index:1000; align-items:center; gap:10px;">
+        <i class="fa-solid fa-circle-info" style="color:var(--teal-accent);"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        function mostrarNotificacion(mensaje) {
+            const toast = document.getElementById('toastMsg');
+            document.getElementById('toastText').textContent = mensaje;
+            toast.style.display = 'flex';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        function navegarSeguro(ruta) {
+            try {
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                    window.location.href = ruta;
+                } else {
+                    mostrarNotificacion(`Navegación hacia ${ruta} (requiere servidor Django activo)`);
+                }
+            } catch (e) {
+                mostrarNotificacion(`Ruta destino: ${ruta}`);
+            }
+        }
+
+        const token = sessionStorage.getItem('token');
+        const esEntornoHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+        if (!token && esEntornoHttp && window.location.hostname !== '') {
+            navegarSeguro('/login/');
+        }
+
+        const username = sessionStorage.getItem('username');
+        if (username) {
+            document.getElementById('userLabel').textContent = `Sesión: ${username}`;
+        }
+
+        let listaPacientes = [];
+
+        async function cargarPacientes() {
+            if (!esEntornoHttp || !token) {
+                listaPacientes = [
+                    { id: 1, rut: '6000000-K', nombre: 'Juan Perez', edad: 56, genero: 'M', diagnostico: 'revisión', costo_consulta: 111111 }
+                ];
+                renderizarTabla(listaPacientes);
                 return;
             }
 
-            pacientes.forEach(p => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="ps-4 fw-semibold text-dark">${p.rut}</td>
-                    <td class="fw-bold">${p.nombre}</td>
-                    <td>${p.edad} años</td>
-                    <td><span class="badge bg-secondary-subtle text-dark border">${p.genero}</span></td>
-                    <td>
-                        <div style="font-size: 0.85rem;"><i class="bi bi-telephone text-muted me-1"></i>${p.telefono}</div>
-                        <div class="text-muted" style="font-size: 0.8rem;">${p.correo}</div>
-                    </td>
-                    <td><span class="text-truncate d-inline-block" style="max-width: 220px;" title="${p.diagnostico}">${p.diagnostico}</span></td>
-                    <td class="fw-semibold text-success">$${parseInt(p.costo_consulta).toLocaleString('es-CL')}</td>
-                    <td class="text-center pe-4">
-                        <button class="btn btn-outline-danger btn-sm px-2 py-1" onclick="eliminarPaciente(${p.id})">
-                            <i class="bi bi-trash3"></i> Eliminar
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        async function cargarPacientes() {
             try {
                 const res = await fetch('/api/pacientes/', {
-                    method: 'GET',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Token ${token}`
+                        'Authorization': 'Token ' + token,
+                        'Content-Type': 'application/json'
                     }
                 });
 
                 if (res.status === 401 || res.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = "{% url 'login' %}";
+                    cerrarSesion();
                     return;
                 }
 
-                listaPacientesGlobal = await res.json();
-                kpiTotal.textContent = listaPacientesGlobal.length;
-                conteo.textContent = `${listaPacientesGlobal.length} paciente(s) registrado(s)`;
-                renderizarFilas(listaPacientesGlobal);
-
+                listaPacientes = await res.json();
+                renderizarTabla(listaPacientes);
             } catch (error) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center text-danger py-4">
-                            Error de conexión al obtener fichas clínicas.
-                        </td>
-                    </tr>
-                `;
+                console.error('Error al cargar pacientes:', error);
+                mostrarNotificacion('No se pudo conectar con la API de pacientes.');
             }
         }
 
-        inputBuscar.addEventListener('input', (e) => {
-            const termino = e.target.value.toLowerCase().trim();
-            const filtrados = listaPacientesGlobal.filter(p => 
-                p.rut.toLowerCase().includes(termino) || 
-                p.nombre.toLowerCase().includes(termino)
+        function renderizarTabla(datos) {
+            const tbody = document.getElementById('tablaPacientesBody');
+            document.getElementById('totalPacientesKpi').textContent = datos.length;
+            document.getElementById('contadorFooter').textContent = `${datos.length} paciente(s) registrado(s)`;
+
+            if (!datos.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 28px; color: #64748B;">No hay pacientes registrados aún.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = datos.map(p => `
+                <tr>
+                    <td style="font-weight: 500;">${p.rut}</td>
+                    <td style="font-weight: 700; color: var(--teal-dark);">${p.nombre}</td>
+                    <td>${p.edad} años</td>
+                    <td><span class="badge-gender">${p.genero || 'M'}</span></td>
+                    <td>${p.diagnostico}</td>
+                    <td class="arancel-text">$${Number(p.costo_consulta).toLocaleString('es-CL')}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-ficha" onclick="abrirModalFicha(${p.id})">
+                                <i class="fa-solid fa-file-medical"></i> Ficha
+                            </button>
+                            <button class="btn-edit" onclick="abrirModalEditar(${p.id})">
+                                <i class="fa-regular fa-pen-to-square"></i> Editar
+                            </button>
+                            <button class="btn-delete" onclick="eliminarPaciente(${p.id}, '${p.nombre}')">
+                                <i class="fa-regular fa-trash-can"></i> Eliminar
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('buscadorInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            const filtrados = listaPacientes.filter(p =>
+                p.rut.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q)
             );
-            renderizarFilas(filtrados);
+            renderizarTabla(filtrados);
         });
 
-        window.eliminarPaciente = async function(id) {
-            if (!confirm('¿Confirma la eliminación de esta ficha clínica?')) return;
+        function abrirPrimeraFicha() {
+            if (listaPacientes.length > 0) {
+                abrirModalFicha(listaPacientes[0].id);
+            } else {
+                mostrarNotificacion('No hay pacientes registrados para mostrar su ficha clínica.');
+            }
+        }
 
+        function abrirModalFicha(id) {
+            const p = listaPacientes.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('fichaNombre').textContent = p.nombre;
+            document.getElementById('fichaSub').textContent = `RUT: ${p.rut}  |  Edad: ${p.edad} años  |  Género: ${p.genero || 'Masculino'}`;
+            document.getElementById('fichaDiagnostico').textContent = p.diagnostico;
+            document.getElementById('fichaArancel').textContent = `$${Number(p.costo_consulta).toLocaleString('es-CL')}`;
+            document.getElementById('modalFicha').style.display = 'flex';
+        }
+
+        function cerrarModalFicha() {
+            document.getElementById('modalFicha').style.display = 'none';
+        }
+
+        async function eliminarPaciente(id, nombre) {
             try {
                 const res = await fetch(`/api/pacientes/${id}/`, {
                     method: 'DELETE',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
+                    headers: { 'Authorization': 'Token ' + token }
                 });
 
-                if (res.status === 204) {
+                if (res.status === 204 || res.ok) {
+                    mostrarNotificacion(`Ficha de ${nombre} eliminada correctamente.`);
                     cargarPacientes();
                 } else {
-                    alert('No se pudo eliminar el registro.');
+                    mostrarNotificacion('No se pudo eliminar el registro.');
                 }
-            } catch (error) {
-                alert('Error de conexión al eliminar.');
+            } catch (e) {
+                listaPacientes = listaPacientes.filter(p => p.id !== id);
+                renderizarTabla(listaPacientes);
+                mostrarNotificacion(`Ficha de ${nombre} eliminada (modo vista previa).`);
             }
-        };
+        }
+
+        function abrirModalEditar(id) {
+            const p = listaPacientes.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('editRut').value = p.rut;
+            document.getElementById('editNombre').value = p.nombre;
+            document.getElementById('editEdad').value = p.edad;
+            document.getElementById('editCosto').value = p.costo_consulta;
+            document.getElementById('editDiagnostico').value = p.diagnostico;
+            document.getElementById('modalEditar').style.display = 'flex';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalEditar').style.display = 'none';
+        }
+
+        document.getElementById('formEditarPaciente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const payload = {
+                rut: document.getElementById('editRut').value.trim(),
+                nombre: document.getElementById('editNombre').value.trim(),
+                edad: parseInt(document.getElementById('editEdad').value),
+                costo_consulta: parseInt(document.getElementById('editCosto').value),
+                diagnostico: document.getElementById('editDiagnostico').value.trim()
+            };
+
+            try {
+                const res = await fetch(`/api/pacientes/${id}/`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Token ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    cerrarModal();
+                    mostrarNotificacion('Ficha clínica actualizada con éxito.');
+                    cargarPacientes();
+                } else {
+                    const err = await res.json();
+                    mostrarNotificacion('Error de validación: ' + JSON.stringify(err));
+                }
+            } catch (err) {
+                const idx = listaPacientes.findIndex(p => p.id === parseInt(id));
+                if (idx !== -1) listaPacientes[idx] = { ...listaPacientes[idx], ...payload };
+                cerrarModal();
+                renderizarTabla(listaPacientes);
+                mostrarNotificacion('Cambios guardados (modo vista previa).');
+            }
+        });
+
+        function cerrarSesion() {
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('username');
+            navegarSeguro('/login/');
+        }
 
         cargarPacientes();
-    });
-</script>
-{% endblock %}
+    </script>
+</body>
+</html>

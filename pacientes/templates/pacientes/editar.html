@@ -1,3 +1,4 @@
+
 {% extends 'pacientes/base.html' %}
 
 {% block contenido %}
@@ -7,23 +8,67 @@
             <div class="card-header card-header-custom py-3" style="background-color: #3894A1;">
                 <h5 class="mb-0 text-white">Actualizar Datos Clínicos</h5>
             </div>
+
             <div class="card-body bg-white p-4">
                 <div class="alert p-3 mb-4" style="background-color: #C7DAD3; color: #2F404F; border: none;">
                     <strong>Ficha Clínica del Paciente:</strong> {{ paciente.nombre }}<br>
-                    <strong>RUT:</strong> {{ paciente.rut }} <small>(Dato de identidad bloqueado para edición)</small>
+                    <strong>RUT:</strong> {{ paciente.rut }}
+                    <small>(Dato de identidad bloqueado para edición)</small>
                 </div>
 
-                <form method="POST">
+                <form method="POST" id="formEditarPaciente">
                     {% csrf_token %}
                     {{ form.as_p }}
+
                     <hr style="border-color: #C7DAD3;">
+
                     <div class="d-flex justify-content-between">
-                        <a href="{% url 'listar_pacientes' %}" class="btn btn-outline-secondary">Volver al listado</a>
-                        <button type="submit" class="btn text-white" style="background-color: #3894A1;">Guardar Cambios</button>
+                        <a href="{% url 'listar_pacientes' %}" class="btn btn-outline-secondary">
+                            Volver al listado
+                        </a>
+
+                        <button type="submit" class="btn text-white" style="background-color: #3894A1;">
+                            Guardar Cambios
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const nombreInput = document.getElementById('id_nombre');
+    const edadInput = document.getElementById('id_edad');
+
+    if (nombreInput) {
+        nombreInput.addEventListener('input', function () {
+            this.value = this.value.replace(
+                /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]/g,
+                ''
+            );
+        });
+    }
+
+    if (edadInput) {
+        edadInput.setAttribute('maxlength', '3');
+        edadInput.setAttribute('inputmode', 'numeric');
+
+        edadInput.addEventListener('input', function () {
+            let valor = this.value.replace(/\D/g, '').slice(0, 3);
+
+            valor = valor.replace(/^0+(?=\d)/, '');
+
+            if (valor !== '' && Number(valor) > 100) {
+                this.value = '100';
+            } else {
+                this.value = valor;
+            }
+        });
+    }
+
+});
+</script>
 {% endblock %}
