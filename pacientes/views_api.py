@@ -220,6 +220,32 @@ class PacienteDetailAPIView(APIView):
         )
 
     @extend_schema(
+        summary="Actualizar parcialmente ficha clínica de paciente",
+        request=PacienteSerializer,
+        responses={200: PacienteSerializer}
+    )
+    def patch(self, request, pk):
+        paciente = get_object_or_404(Paciente, pk=pk)
+        serializer = PacienteSerializer(
+            paciente,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    @extend_schema(
         summary="Eliminar ficha clínica de paciente",
         responses={204: None}
     )
