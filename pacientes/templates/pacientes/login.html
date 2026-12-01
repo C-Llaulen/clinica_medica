@@ -1,81 +1,287 @@
-{% extends 'pacientes/base.html' %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Sistema Clínico - Centro Médico Metropolitano</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --teal-dark: #0F3D46;
+            --teal-primary: #148D8D;
+            --teal-accent: #4CC9A6;
+            --bg-soft: #E6F7F5;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #b8e1dd 0%, #e6f7f5 48%, #a3d7d2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .bg-illustration {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            width: 100%;
+            max-width: 410px;
+            padding: 42px 36px 28px;
+            border-radius: 22px;
+            box-shadow: 0 22px 50px rgba(15, 61, 70, 0.16);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+        .logo-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 62px;
+            height: 62px;
+            background: var(--bg-soft);
+            border-radius: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 15px rgba(20, 141, 141, 0.15);
+        }
+        .brand-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--teal-dark);
+            line-height: 1.2;
+        }
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            margin-bottom: 24px;
+        }
+        .form-heading {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--teal-dark);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .input-group i.icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 40px 12px 38px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background: #F8FAFC;
+            transition: all 0.2s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--teal-primary);
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(20, 141, 141, 0.12);
+        }
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(20, 141, 141, 0.28);
+        }
+        .btn-submit:hover { background: var(--teal-dark); }
+        .alert-error {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+            text-align: left;
+        }
+        .ecg-divider {
+            margin-top: 26px;
+            opacity: 0.65;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-illustration">
+        <svg width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="340" width="290" height="480" rx="14" fill="#A5D2CE" fill-opacity="0.55"/>
+            <rect x="110" y="290" width="190" height="60" rx="8" fill="#8EC4BF" fill-opacity="0.6"/>
+            <rect x="192" y="302" width="26" height="72" rx="4" fill="#148D8D" fill-opacity="0.65"/>
+            <rect x="169" y="325" width="72" height="26" rx="4" fill="#148D8D" fill-opacity="0.65"/>
+            <rect x="95" y="405" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="165" y="405" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="235" y="405" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="95" y="465" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="165" y="465" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="235" y="465" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="95" y="525" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="165" y="525" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="235" y="525" width="48" height="36" rx="6" fill="#E6F7F5" fill-opacity="0.75"/>
+            <rect x="165" y="640" width="80" height="120" rx="8" fill="#0F3D46" fill-opacity="0.35"/>
 
-{% block contenido %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card card-custom shadow-sm">
-            <div class="card-header card-header-custom py-3 text-center">
-                <h5 class="mb-0">Acceso Sistema Clínico</h5>
-            </div>
-            <div class="card-body bg-white p-4">
-                <div id="mensajeAlerta" class="alert alert-danger d-none" role="alert"></div>
+            <rect x="1080" y="410" width="280" height="410" rx="14" fill="#A5D2CE" fill-opacity="0.45"/>
+            <rect x="1120" y="460" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
+            <rect x="1190" y="460" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
+            <rect x="1260" y="460" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
+            <rect x="1120" y="520" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
+            <rect x="1190" y="520" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
+            <rect x="1260" y="520" width="45" height="34" rx="5" fill="#E6F7F5" fill-opacity="0.65"/>
 
-                <form id="formLogin">
-                    <div class="mb-3">
-                        <label for="username" class="form-label fw-bold">Usuario</label>
-                        <input type="text" class="form-control" id="username" required placeholder="Ej: admin">
-                    </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label fw-bold">Contraseña</label>
-                        <input type="password" class="form-control" id="password" required placeholder="••••••••">
-                    </div>
-                    <div class="d-grid mt-4">
-                        <button type="submit" class="btn btn-clinica py-2 fw-bold" id="btnLogin">
-                            Iniciar Sesión
-                        </button>
-                    </div>
-                </form>
+            <path d="M-20 900C20 760 120 710 210 730C150 800 90 860 -20 900Z" fill="#148D8D" fill-opacity="0.55"/>
+            <path d="M30 900C80 790 190 770 280 810C210 865 130 895 30 900Z" fill="#0F3D46" fill-opacity="0.65"/>
+            <path d="M-30 780C40 680 130 660 190 700C120 740 50 765 -30 780Z" fill="#4CC9A6" fill-opacity="0.5"/>
+
+            <path d="M1460 900C1410 760 1310 710 1220 730C1280 800 1340 860 1460 900Z" fill="#148D8D" fill-opacity="0.55"/>
+            <path d="M1410 900C1360 790 1250 770 1160 810C1230 865 1310 895 1410 900Z" fill="#0F3D46" fill-opacity="0.65"/>
+            <path d="M1470 780C1400 680 1310 660 1250 700C1320 740 1390 765 1470 780Z" fill="#4CC9A6" fill-opacity="0.5"/>
+        </svg>
+    </div>
+
+    <div class="login-card">
+        <div class="logo-box">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M14 4H22V14H32V22H22V32H14V22H4V14H14V4Z" fill="#148D8D"/>
+                <path d="M6 18H13L15.5 13L18.5 23L21 16L23 18H30" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h1 class="brand-title">Centro Médico<br>Metropolitano</h1>
+        <p class="brand-sub">Sistema Integrado de Fichas Clínicas</p>
+
+        <h2 class="form-heading">Acceso Sistema Clínico</h2>
+
+        <div id="alertaError" class="alert-error"></div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <i class="fa-regular fa-user icon-left"></i>
+                <input type="text" id="username" placeholder="Usuario" required autocomplete="username">
             </div>
+
+            <div class="input-group">
+                <i class="fa-solid fa-lock icon-left"></i>
+                <input type="password" id="password" placeholder="Contraseña" required autocomplete="current-password">
+                <i class="fa-regular fa-eye-slash toggle-pass" id="togglePassword"></i>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btnIngresar">Iniciar Sesión</button>
+        </form>
+
+        <div class="ecg-divider">
+            <svg width="100%" height="26" viewBox="0 0 300 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 13H115L123 5L131 22L140 2L148 18L154 13H300" stroke="#4CC9A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </div>
     </div>
-</div>
 
-<script>
-    const formLogin = document.getElementById('formLogin');
-    const mensajeAlerta = document.getElementById('mensajeAlerta');
-    const btnLogin = document.getElementById('btnLogin');
-
-    formLogin.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        mensajeAlerta.classList.add('d-none');
-        mensajeAlerta.textContent = '';
-        btnLogin.disabled = true;
-        btnLogin.textContent = 'Verificando...';
-
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value;
-
-        try {
-            const respuesta = await fetch('/api/login/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    username: username,
-                    password: password
-                })
-            });
-
-            const datos = await respuesta.json();
-
-            if (respuesta.ok) {
-                sessionStorage.setItem('token', datos.token);
-                sessionStorage.setItem('username', datos.username);
-                
-                window.location.href = "{% url 'listar_pacientes' %}";
-            } else {
-                mensajeAlerta.textContent = datos.error || 'Credenciales inválidas.';
-                mensajeAlerta.classList.remove('d-none');
+    <script>
+        function navegarSeguro(ruta) {
+            try {
+                if ((window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.hostname !== '') {
+                    window.location.href = ruta;
+                }
+            } catch (e) {
+                console.warn('Navegación omitida en modo vista previa:', ruta);
             }
-        } catch (error) {
-            mensajeAlerta.textContent = 'Error de conexión con el servidor.';
-            mensajeAlerta.classList.remove('d-none');
-        } finally {
-            btnLogin.disabled = false;
-            btnLogin.textContent = 'Iniciar Sesión';
         }
-    });
-</script>
-{% endblock %}
+
+        if (sessionStorage.getItem('token')) {
+            navegarSeguro('/');
+        }
+
+        const togglePass = document.getElementById('togglePassword');
+        const passInput = document.getElementById('password');
+        togglePass.addEventListener('click', () => {
+            const isPass = passInput.type === 'password';
+            passInput.type = isPass ? 'text' : 'password';
+            togglePass.classList.toggle('fa-eye-slash');
+            togglePass.classList.toggle('fa-eye');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const alerta = document.getElementById('alertaError');
+            const btn = document.getElementById('btnIngresar');
+
+            alerta.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+
+            try {
+                const res = await fetch('/api/login/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (res.status === 429) {
+                    alerta.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Límite de intentos excedido. Espere 1 minuto por seguridad.';
+                    alerta.style.display = 'block';
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (res.ok && data.token) {
+                    sessionStorage.setItem('token', data.token);
+                    sessionStorage.setItem('username', data.username || username);
+                    navegarSeguro('/');
+                } else {
+                    alerta.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${data.error || 'Credenciales inválidas.'}`;
+                    alerta.style.display = 'block';
+                }
+            } catch (err) {
+                alerta.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error de conexión con el servidor.';
+                alerta.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Iniciar Sesión';
+            }
+        });
+    </script>
+</body>
+</html>

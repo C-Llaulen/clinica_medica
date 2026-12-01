@@ -7,9 +7,6 @@ from .forms import PacienteCrearForm, PacienteEditarForm
 
 
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('listar_pacientes')
-
     return render(request, 'pacientes/login.html')
 
 

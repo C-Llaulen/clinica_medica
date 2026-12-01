@@ -1,126 +1,657 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Centro Médico - Portal de Atención</title>
+    <title>Centro Médico Metropolitano</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --clinica-header: #0d3b46;
-            --clinica-teal: #198754;
-            --clinica-cyan: #0dcaf0;
-            --clinica-surface: #f3f6f9;
+            --navy: #073f49;
+            --navy-dark: #063640;
+            --teal: #078f8b;
+            --teal-bright: #0da99e;
+            --mint: #4cc9b0;
+            --mint-light: #e4f7f3;
+            --blue-light: #e6f3ff;
+            --surface: #f3f8f8;
+            --white: #ffffff;
+            --text: #142d3a;
+            --muted: #718590;
+            --border: #e3eeee;
+            --sidebar-width: 260px;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            background-color: var(--clinica-surface);
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: var(--surface);
+            color: var(--text);
+            font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+        }
+
+        .clinic-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1050;
+            width: var(--sidebar-width);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+            color: white;
+            background: linear-gradient(180deg, #0b4b55 0%, #073d48 55%, #062f3a 100%);
+            box-shadow: 5px 0 24px rgba(5, 49, 57, .12);
+            transition: transform .28s ease;
         }
 
-        .navbar-hospital {
-            background: linear-gradient(135deg, #0f3d4a 0%, #164e63 100%);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            border-bottom: 2px solid #22d3ee;
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 112px;
+            padding: 22px 22px 18px;
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,.09);
         }
 
-        .navbar-brand {
-            font-size: 1.15rem;
+        .brand-symbol {
+            display: grid;
+            place-items: center;
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            color: white;
+            font-size: 27px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #54d4bd, #07958e);
+            box-shadow: 0 5px 15px rgba(0,0,0,.15);
+        }
+
+        .brand-name {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.18;
+            font-weight: 900;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 7px;
+            color: rgba(255,255,255,.68);
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .sidebar-label {
+            margin: 25px 25px 12px;
+            color: #8bb7b8;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 0 13px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 47px;
+            padding: 11px 15px;
+            color: rgba(255,255,255,.88);
+            font-size: 14px;
             font-weight: 700;
-            color: #ffffff !important;
-            letter-spacing: 0.3px;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background .2s, color .2s, transform .2s;
         }
 
-        .logo-cruz {
+        .sidebar-link i {
+            width: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            color: white;
+            background: linear-gradient(90deg, #0b9e98, #087f80);
+            box-shadow: 0 5px 14px rgba(0,0,0,.12);
+            transform: translateX(2px);
+        }
+
+        .sidebar-link.disabled-link {
+            color: rgba(255,255,255,.42);
+            cursor: default;
+        }
+
+        .sidebar-link.disabled-link:hover {
+            background: transparent;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .sidebar-decoration {
+            position: relative;
+            min-height: 150px;
+            margin-top: auto;
+            overflow: hidden;
+            opacity: .22;
+            background:
+                radial-gradient(ellipse at 20% 100%, #43c5b3 0 12%, transparent 13%),
+                radial-gradient(ellipse at 80% 100%, #43c5b3 0 18%, transparent 19%);
+        }
+
+        .sidebar-decoration::before,
+        .sidebar-decoration::after {
+            position: absolute;
+            bottom: -25px;
+            width: 100px;
+            height: 125px;
+            content: "";
+            border: 3px solid #65d9c8;
+            border-radius: 80% 0 80% 0;
+            transform: rotate(-25deg);
+        }
+
+        .sidebar-decoration::before { left: 12px; }
+
+        .sidebar-decoration::after {
+            right: 8px;
+            transform: rotate(35deg);
+        }
+
+        .clinic-main {
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+            transition: margin-left .28s ease;
+        }
+
+        .clinic-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 15px;
+            min-height: 66px;
+            padding: 10px 34px;
+            background: linear-gradient(100deg, #07505a, #087b7c);
+            box-shadow: 0 3px 12px rgba(0,0,0,.09);
+        }
+
+        .sidebar-toggle {
+            display: none;
+            margin-right: auto;
+            color: white;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 9px;
+            background: rgba(255,255,255,.09);
+        }
+
+        .topbar-notification {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            color: white;
+            font-size: 17px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.13);
+        }
+
+        .session-pill {
             display: inline-flex;
             align-items: center;
+            gap: 8px;
+            padding: 9px 17px;
+            color: #163b43;
+            font-size: 12px;
+            font-weight: 900;
+            border-radius: 30px;
+            background: white;
+        }
+
+        .session-pill i { color: var(--teal); }
+
+        .session-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #42c99c;
+        }
+
+        .topbar-logout {
+            padding: 9px 16px;
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 30px;
+            background: rgba(0,0,0,.08);
+        }
+
+        .topbar-logout:hover {
+            color: white;
+            background: rgba(0,0,0,.2);
+        }
+
+        .topbar-logout:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .clinic-content {
+            width: 100%;
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 28px 34px 45px;
+        }
+
+        .clinic-hero {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-height: 126px;
+            margin-bottom: 22px;
+            padding: 20px 28px;
+            overflow: hidden;
+            border: 1px solid #e5f1ef;
+            border-radius: 18px;
+            background: linear-gradient(105deg, #ffffff 0%, #f0fbf9 65%, #e2f6f2 100%);
+            box-shadow: 0 5px 20px rgba(19, 79, 82, .06);
+        }
+
+        .hero-title-group {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .hero-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 62px;
+            width: 62px;
+            height: 62px;
+            color: #078d85;
+            font-size: 27px;
+            border-radius: 50%;
+            background: #d8f5ee;
+        }
+
+        .hero-title {
+            margin: 0;
+            color: #102d3b;
+            font-size: clamp(21px, 2vw, 29px);
+            font-weight: 900;
+            letter-spacing: -.5px;
+        }
+
+        .hero-description {
+            margin: 4px 0 0;
+            color: #607985;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hero-illustration {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: min(52%, 690px);
+            height: 100%;
+            opacity: .92;
+            pointer-events: none;
+        }
+
+        body.login-page .clinic-sidebar,
+        body.login-page .clinic-topbar {
+            display: none;
+        }
+
+        body.login-page .clinic-main { margin-left: 0; }
+
+        body.login-page .clinic-content {
+            max-width: 1200px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 8px;
-            color: #22d3ee;
-            font-size: 1.2rem;
-            margin-right: 8px;
         }
 
         .card-medica {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            background: #ffffff;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            border: 1px solid #e3eeee;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 5px 18px rgba(15, 65, 73, .07);
         }
 
         .btn-clinico {
-            background-color: #0f766e;
-            color: #ffffff;
-            font-weight: 600;
+            color: white;
+            font-weight: 800;
             border: none;
-            border-radius: 6px;
-            transition: all 0.2s;
+            border-radius: 9px;
+            background: linear-gradient(110deg, #079b94, #087f80);
+            box-shadow: 0 4px 10px rgba(7,143,139,.15);
         }
 
-        .btn-clinico:hover {
-            background-color: #115e59;
-            color: #ffffff;
+        .btn-clinico:hover,
+        .btn-clinico:focus {
+            color: white;
+            background: #066e70;
+        }
+
+        .logout-error {
+            position: fixed;
+            z-index: 2000;
+            top: 78px;
+            right: 25px;
+            max-width: 390px;
+            padding: 13px 17px;
+            color: #842029;
+            background: #f8d7da;
+            border: 1px solid #f1aeb5;
+            border-radius: 9px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.1);
+            font-size: 13px;
+            display: none;
+        }
+
+        .sidebar-backdrop { display: none; }
+
+        @media (max-width: 991.98px) {
+            .clinic-sidebar { transform: translateX(-100%); }
+
+            body.sidebar-open .clinic-sidebar { transform: translateX(0); }
+
+            .clinic-main { margin-left: 0; }
+
+            .sidebar-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+            }
+
+            .sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 1040;
+                background: rgba(3, 30, 35, .48);
+            }
+
+            body.sidebar-open .sidebar-backdrop { display: block; }
+
+            .clinic-content { padding: 22px 20px 35px; }
+            .clinic-topbar { padding: 9px 20px; }
+        }
+
+        @media (max-width: 650px) {
+            .clinic-topbar {
+                gap: 8px;
+                padding: 8px 12px;
+            }
+
+            .session-pill {
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .topbar-logout {
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .topbar-logout .logout-text { display: none; }
+
+            .clinic-content { padding: 15px 12px 28px; }
+
+            .clinic-hero {
+                min-height: 118px;
+                padding: 16px;
+            }
+
+            .hero-icon {
+                flex-basis: 46px;
+                width: 46px;
+                height: 46px;
+                font-size: 21px;
+            }
+
+            .hero-title { font-size: 19px; }
+
+            .hero-description {
+                max-width: 230px;
+                font-size: 11px;
+            }
+
+            .hero-illustration {
+                width: 45%;
+                opacity: .38;
+            }
         }
     </style>
+
+    {% block estilos %}{% endblock %}
 </head>
+
 <body>
+    <aside class="clinic-sidebar">
+        <a href="{% url 'listar_pacientes' %}" class="sidebar-brand">
+            <span class="brand-symbol">
+                <i class="bi bi-plus-lg"></i>
+            </span>
+            <span>
+                <span class="brand-name">Centro Médico<br>Metropolitano</span>
+                <span class="brand-subtitle">Sistema Integrado de<br>Fichas Clínicas</span>
+            </span>
+        </a>
 
-    <header class="navbar navbar-expand navbar-hospital py-2 mb-4">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{% url 'listar_pacientes' %}">
-                <span class="logo-cruz"><i class="bi bi-hospital"></i></span>
-                <div>
-                    <div>Centro Médico Metropolitano</div>
-                    <small class="text-white-50 fw-normal fs-7" style="font-size: 0.75rem;">Sistema Integrado de Fichas Clínicas</small>
-                </div>
+        <div class="sidebar-label">MENÚ PRINCIPAL</div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'listar_pacientes' %}" class="sidebar-link active">
+                <i class="bi bi-house-door"></i><span>Inicio</span>
             </a>
+            <a href="{% url 'listar_pacientes' %}" class="sidebar-link">
+                <i class="bi bi-people"></i><span>Pacientes</span>
+            </a>
+            <a href="{% url 'listar_pacientes' %}" class="sidebar-link">
+                <i class="bi bi-clipboard2-pulse"></i><span>Fichas Clínicas</span>
+            </a>
+            <a href="#" class="sidebar-link disabled-link" aria-disabled="true">
+                <i class="bi bi-heart-pulse"></i><span>Atenciones</span>
+            </a>
+            <a href="#" class="sidebar-link disabled-link" aria-disabled="true">
+                <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
+            </a>
+        </nav>
 
-            <div id="barraUsuario" class="ms-auto d-none d-flex align-items-center gap-3">
-                <span class="badge bg-light text-dark border px-3 py-2 d-none d-md-inline-block">
-                    <i class="bi bi-person-badge text-primary me-1"></i> Sesión Clínica Activa
-                </span>
-                <button type="button" class="btn btn-outline-light btn-sm px-3" id="btnCerrarSesionTop">
-                    <i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión
-                </button>
+        <div class="sidebar-decoration"></div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="clinic-main">
+        <header class="clinic-topbar" id="clinicTopbar">
+            <button class="btn sidebar-toggle" type="button" id="sidebarToggle" aria-label="Abrir menú">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div class="topbar-notification">
+                <i class="bi bi-bell"></i>
             </div>
-        </div>
-    </header>
 
-    <main class="container mb-5">
-        {% block contenido %}
-        {% endblock %}
-    </main>
+            <span class="session-pill">
+                <i class="bi bi-person-fill"></i>
+                Sesión Clínica Activa
+                <span class="session-dot"></span>
+            </span>
+
+            <button type="button" class="btn topbar-logout" id="btnCerrarSesionTop">
+                <i class="bi bi-box-arrow-right me-1"></i>
+                <span class="logout-text">Cerrar Sesión</span>
+            </button>
+        </header>
+
+        <div class="logout-error" id="logoutError" role="alert"></div>
+
+        <main class="clinic-content">
+            <section class="clinic-hero">
+                <div class="hero-title-group">
+                    <div class="hero-icon">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <div>
+                        <h1 class="hero-title">Registro y Control de Pacientes</h1>
+                        <p class="hero-description">
+                            Consulta, alta y seguimiento de atenciones médicas ambulatorias.
+                        </p>
+                    </div>
+                </div>
+
+                <svg class="hero-illustration" viewBox="0 0 700 150"
+                     preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hospitalFill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#b9eee4"/>
+                            <stop offset="100%" stop-color="#72cfc2"/>
+                        </linearGradient>
+                    </defs>
+
+                    <path d="M10 83 H230 L250 83 L270 60 L290 105 L318 20 L346 119 L374 63 L402 83 H455"
+                          fill="none" stroke="#4cc9b7" stroke-width="4"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M455 83 H700" fill="none" stroke="#4cc9b7"
+                          stroke-width="4" stroke-linecap="round"/>
+
+                    <g transform="translate(470 7)" opacity=".78">
+                        <path d="M75 28 V5 H112 V28 H145 V48 H160 V130 H28 V48 H45 V28 Z"
+                              fill="url(#hospitalFill)"/>
+                        <path d="M88 5 V-2 H100 V5" fill="#8bded2"/>
+                        <g fill="#f7ffff">
+                            <rect x="48" y="59" width="21" height="22" rx="2"/>
+                            <rect x="82" y="59" width="21" height="22" rx="2"/>
+                            <rect x="116" y="59" width="21" height="22" rx="2"/>
+                            <rect x="48" y="92" width="21" height="22" rx="2"/>
+                            <rect x="82" y="92" width="21" height="22" rx="2"/>
+                            <rect x="116" y="92" width="21" height="22" rx="2"/>
+                        </g>
+                        <path d="M90 130 V105 H108 V130" fill="#e9fffb"/>
+                        <path d="M98 111 V126 M91 118 H105" stroke="#48b8ac"
+                              stroke-width="4" stroke-linecap="round"/>
+                        <path d="M17 130 C22 104 34 96 45 96 C53 111 53 121 51 130 Z"
+                              fill="#80d4c5"/>
+                        <path d="M151 130 C156 105 168 98 179 98 C187 112 187 121 185 130 Z"
+                              fill="#80d4c5"/>
+                        <path d="M8 130 C15 114 25 111 34 113 C33 124 28 130 8 130Z"
+                              fill="#4cc9b7"/>
+                        <path d="M175 130 C184 114 195 111 205 114 C202 125 193 130 175 130Z"
+                              fill="#4cc9b7"/>
+                    </g>
+                </svg>
+            </section>
+
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const token = sessionStorage.getItem('token');
-            const barraUsuario = document.getElementById('barraUsuario');
-            const enLogin = window.location.pathname.includes('/login');
+    document.addEventListener('DOMContentLoaded', () => {
+        const enLogin = window.location.pathname.includes('/login');
 
-            if (token && !enLogin) {
-                barraUsuario.classList.remove('d-none');
-            } else {
-                barraUsuario.classList.add('d-none');
-            }
+        if (enLogin) {
+            document.body.classList.add('login-page');
+        }
 
-            const btnSalir = document.getElementById('btnCerrarSesionTop');
-            if (btnSalir) {
-                btnSalir.addEventListener('click', () => {
+        const toggle = document.getElementById('sidebarToggle');
+        const backdrop = document.getElementById('sidebarBackdrop');
+
+        if (toggle) {
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('sidebar-open');
+            });
+        }
+
+        if (backdrop) {
+            backdrop.addEventListener('click', () => {
+                document.body.classList.remove('sidebar-open');
+            });
+        }
+
+        const btnSalir = document.getElementById('btnCerrarSesionTop');
+        const logoutError = document.getElementById('logoutError');
+
+        if (btnSalir) {
+            btnSalir.addEventListener('click', async () => {
+                if (btnSalir.disabled) return;
+
+                const token = sessionStorage.getItem('token');
+
+                btnSalir.disabled = true;
+                btnSalir.innerHTML = '<i class="bi bi-arrow-repeat"></i> Cerrando sesión...';
+
+                logoutError.style.display = 'none';
+                logoutError.textContent = '';
+
+                try {
+                    const respuesta = await fetch("{% url 'api_logout' %}", {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(token ? {'Authorization': `Token ${token}`} : {})
+                        }
+                    });
+
+                    if (!respuesta.ok) {
+                        throw new Error(`El servidor no pudo cerrar la sesión (HTTP ${respuesta.status}).`);
+                    }
+
                     sessionStorage.removeItem('token');
-                    window.location.href = "{% url 'login' %}";
-                });
-            }
-        });
+                    sessionStorage.removeItem('username');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+
+                    window.location.replace("{% url 'login' %}");
+                } catch (error) {
+                    console.error('Error al cerrar sesión:', error);
+                    logoutError.textContent =
+                        'No se pudo cerrar la sesión con el servidor. Verifique la conexión e inténtelo nuevamente.';
+                    logoutError.style.display = 'block';
+
+                    btnSalir.disabled = false;
+                    btnSalir.innerHTML =
+                        '<i class="bi bi-box-arrow-right me-1"></i><span class="logout-text">Cerrar Sesión</span>';
+                }
+            });
+        }
+    });
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts_extra %}{% endblock %}
 </body>
 </html>

@@ -1,119 +1,955 @@
-{% extends 'pacientes/base.html' %}
 
-{% block contenido %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card card-custom shadow-sm">
-            <div class="card-header card-header-custom py-3">
-                <h4 class="mb-0">Registrar Nuevo Paciente</h4>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Ingreso Clínico - Centro Médico Metropolitano</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --teal-dark: #0F3D46;
+            --teal-primary: #148D8D;
+            --teal-accent: #4CC9A6;
+            --bg-soft: #E6F7F5;
+            --bg-page: #F7FAFA;
+            --text-dark: #0F2933;
+            --text-muted: #64748B;
+            --border-light: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--teal-dark);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px 0;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(76, 201, 166, 0.16);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .sidebar-sub {
+            font-size: 11px;
+            color: #94B8BE;
+            padding: 10px 8px 18px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: #CBD5E1;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item.active a {
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .sidebar-illustration {
+            margin: 0 -16px;
+            line-height: 0;
+            pointer-events: none;
+        }
+
+        .main-wrapper {
+            margin-left: 250px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-header {
+            background: linear-gradient(90deg, #EDF8F7 0%, #D9F1EF 100%);
+            padding: 24px 32px;
+            border-bottom: 1px solid #D1EAE8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 2;
+        }
+
+        .hero-icon {
+            width: 48px;
+            height: 48px;
+            background: #CBEBE8;
+            color: var(--teal-primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .hero-title h1 {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+
+        .hero-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .content-body {
+            padding: 28px 32px;
+            max-width: 1100px;
+        }
+
+        .form-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 28px 32px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 18px rgba(15, 61, 70, 0.05);
+        }
+
+        .card-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--teal-dark);
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .card-section-title i {
+            color: var(--teal-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--teal-dark);
+        }
+
+        .form-group label span {
+            color: #EF4444;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #F8FAFC;
+            color: var(--text-dark);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--teal-primary);
+            background: #FFFFFF;
+        }
+
+        .input-prefix-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-prefix-wrap input {
+            padding-left: 32px;
+            width: 100%;
+        }
+
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+        }
+
+        .form-actions {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            padding: 11px 20px;
+            background: #E2E8F0;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cancel:hover {
+            background: #CBD5E1;
+        }
+
+        .btn-save {
+            padding: 11px 24px;
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(20, 141, 141, 0.25);
+        }
+
+        .btn-save:hover {
+            background: var(--teal-dark);
+        }
+
+        .btn-save:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .sidebar-illustration {
+                display: none;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .content-body {
+                padding: 18px;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+                        <path d="M14 4H22V14H32V22H22V32H14V22H4V14H14V4Z" fill="#4CC9A6"/>
+                        <path d="M6 18H13L15.5 13L18.5 23L21 16L23 18H30" stroke="#0F3D46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h2>Centro Médico<br>Metropolitano</h2>
             </div>
-            <div class="card-body p-4 bg-white">
-                <div id="contenedorErrores" class="alert alert-danger d-none" role="alert"></div>
 
-                <form id="formPaciente" method="post">
-                    {% csrf_token %}
-                    
-                    <div class="row g-3">
-                        {% for field in form %}
-                            <div class="{% if field.name == 'diagnostico' %}col-12{% elif field.name == 'edad' or field.name == 'genero' or field.name == 'telefono' %}col-md-4{% else %}col-md-6{% endif %}">
-                                <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.errors %}
-                                    <div class="text-danger small">{{ field.errors.0 }}</div>
-                                {% endif %}
+            <p class="sidebar-sub">Sistema Integrado de Fichas Clínicas</p>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item active">
+                    <a href="/crear/"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/"><i class="fa-solid fa-file-medical"></i> Fichas Clínicas</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-illustration">
+            <svg width="250" height="125" viewBox="0 0 250 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="65" y="42" width="120" height="83" rx="6" fill="#174D57"/>
+                <rect x="95" y="26" width="60" height="22" rx="4" fill="#1C5C68"/>
+                <rect x="121" y="30" width="8" height="14" rx="1.5" fill="#4CC9A6"/>
+                <rect x="118" y="33" width="14" height="8" rx="1.5" fill="#4CC9A6"/>
+                <path d="M0 125C15 85 45 70 75 82C55 104 30 118 0 125Z" fill="#148D8D" fill-opacity="0.65"/>
+                <path d="M250 125C235 85 205 70 175 82C195 104 220 118 250 125Z" fill="#148D8D" fill-opacity="0.65"/>
+            </svg>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+
+        <header class="hero-header">
+            <div class="hero-left">
+                <div class="hero-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <div class="hero-title">
+                    <h1>Nuevo Ingreso Clínico</h1>
+                    <p>Registro de nuevo paciente en el sistema</p>
+                </div>
+            </div>
+
+            <a href="/" class="btn-cancel"
+               style="background:#FFFFFF; border:1px solid #CBD5E1; z-index:2;">
+                <i class="fa-solid fa-arrow-left"></i> Volver
+            </a>
+        </header>
+
+        <main class="content-body">
+            <div class="form-card">
+
+                <div class="card-section-title">
+                    <i class="fa-solid fa-user-pen"></i>
+                    Datos del Paciente
+                </div>
+
+                <div id="alertaError" class="alert-box alert-error" role="alert"></div>
+
+                <form id="formCrearPaciente" novalidate>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="rut">RUT <span>*</span></label>
+                            <input
+                                type="text"
+                                id="rut"
+                                placeholder="Ej: 12345678-9"
+                                maxlength="12"
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nombre">Nombre Completo <span>*</span></label>
+                            <input
+                                type="text"
+                                id="nombre"
+                                placeholder="Ej: Juan Pérez"
+                                minlength="2"
+                                maxlength="30"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edad">Edad <span>*</span></label>
+                            <input
+                                type="text"
+                                id="edad"
+                                inputmode="numeric"
+                                maxlength="3"
+                                placeholder="0 - 100"
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="genero">Género <span>*</span></label>
+                            <select id="genero" required>
+                                <option value="">Seleccione...</option>
+                                <option value="M">Masculino (M)</option>
+                                <option value="F">Femenino (F)</option>
+                                <option value="O">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefono">Teléfono <span>*</span></label>
+                            <input
+                                type="tel"
+                                id="telefono"
+                                inputmode="tel"
+                                maxlength="12"
+                                placeholder="Ej: 912345678"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="correo">Correo electrónico <span>*</span></label>
+                            <input
+                                type="email"
+                                id="correo"
+                                maxlength="20"
+                                placeholder="nombre@correo.cl"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diagnostico">Diagnóstico <span>*</span></label>
+                            <textarea
+                                id="diagnostico"
+                                rows="3"
+                                maxlength="250"
+                                placeholder="Ingrese diagnóstico preliminar"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="costo_consulta">Arancel <span>*</span></label>
+                            <div class="input-prefix-wrap">
+                                <span class="input-prefix">$</span>
+                                <input
+                                    type="text"
+                                    id="costo_consulta"
+                                    inputmode="numeric"
+                                    maxlength="6"
+                                    placeholder="1000 - 500000"
+                                    autocomplete="off"
+                                    required
+                                >
                             </div>
-                        {% endfor %}
+                        </div>
+
                     </div>
 
-                    <div class="d-flex justify-content-between mt-4">
-                        <a href="{% url 'listar_pacientes' %}" class="btn btn-outline-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-clinica px-4" id="btnGuardar">Guardar Paciente</button>
+                    <div class="form-actions">
+                        <a href="/" class="btn-cancel">
+                            <i class="fa-solid fa-rotate-left"></i> Cancelar
+                        </a>
+
+                        <button type="submit" class="btn-save" id="btnGuardar">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar
+                        </button>
                     </div>
+
                 </form>
             </div>
-        </div>
+        </main>
     </div>
-</div>
 
-<script>
-    const form = document.getElementById('formPaciente');
-    const contenedorErrores = document.getElementById('contenedorErrores');
-    const btnGuardar = document.getElementById('btnGuardar');
+    <script>
+        const token = sessionStorage.getItem('token');
 
-    ['id_edad', 'id_telefono', 'id_costo_consulta'].forEach(id => {
-        const input = document.getElementById(id);
-        if (input) {
-            input.addEventListener('keypress', function(e) {
-                if (e.charCode < 48 || e.charCode > 57) {
-                    e.preventDefault();
+        if (!token) {
+            window.location.href = '/login/';
+        }
+
+        const formulario = document.getElementById('formCrearPaciente');
+        const alerta = document.getElementById('alertaError');
+        const btnGuardar = document.getElementById('btnGuardar');
+
+        const rutInput = document.getElementById('rut');
+        const nombreInput = document.getElementById('nombre');
+        const edadInput = document.getElementById('edad');
+        const telefonoInput = document.getElementById('telefono');
+        const correoInput = document.getElementById('correo');
+        const diagnosticoInput = document.getElementById('diagnostico');
+        const costoInput = document.getElementById('costo_consulta');
+
+
+
+        function mostrarAlerta(mensaje) {
+            alerta.textContent = mensaje;
+            alerta.style.display = 'block';
+            alerta.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        function limpiarAlerta() {
+            alerta.textContent = '';
+            alerta.style.display = 'none';
+        }
+
+
+
+        function validarYNormalizarRut(valor) {
+
+            const rut = String(valor)
+                .trim()
+                .toUpperCase()
+                .replace(/[.\s]/g, '');
+
+            const coincidencia = rut.match(/^(\d{7,8})-([0-9K])$/);
+
+            if (!coincidencia) {
+                return null;
+            }
+
+            const numero = coincidencia[1];
+            const digitoIngresado = coincidencia[2];
+
+            let suma = 0;
+            let multiplicador = 2;
+
+            for (let i = numero.length - 1; i >= 0; i--) {
+                suma += Number(numero[i]) * multiplicador;
+
+                multiplicador++;
+
+                if (multiplicador > 7) {
+                    multiplicador = 2;
+                }
+            }
+
+            const resto = 11 - (suma % 11);
+
+            let digitoCalculado;
+
+            if (resto === 11) {
+                digitoCalculado = '0';
+            } else if (resto === 10) {
+                digitoCalculado = 'K';
+            } else {
+                digitoCalculado = String(resto);
+            }
+
+            if (digitoIngresado !== digitoCalculado) {
+                return null;
+            }
+
+            return `${numero}-${digitoCalculado}`;
+        }
+
+
+
+        rutInput.addEventListener('input', () => {
+            rutInput.value = rutInput.value.toUpperCase();
+            limpiarAlerta();
+        });
+
+
+
+        function aplicarLimiteNumerico(input, maximo, longitudMaxima) {
+
+            let ultimoValorValido = '';
+
+            input.addEventListener('input', () => {
+
+                const valor = input.value.replace(/\D/g, '').slice(0, longitudMaxima);
+
+                if (valor === '') {
+                    input.value = '';
+                    ultimoValorValido = '';
+                    return;
+                }
+
+                if (Number(valor) <= maximo) {
+                    input.value = valor;
+                    ultimoValorValido = valor;
+                } else {
+                    input.value = ultimoValorValido;
+                }
+
+                limpiarAlerta();
+            });
+
+            input.addEventListener('paste', event => {
+                event.preventDefault();
+
+                const texto = (event.clipboardData || window.clipboardData)
+                    .getData('text');
+
+                const valor = texto.replace(/\D/g, '').slice(0, longitudMaxima);
+
+                if (valor !== '' && Number(valor) <= maximo) {
+                    input.value = valor;
+                    ultimoValorValido = valor;
                 }
             });
         }
-    });
 
-    form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        contenedorErrores.classList.add('d-none');
-        contenedorErrores.replaceChildren();
+        aplicarLimiteNumerico(edadInput, 100, 3);
+        aplicarLimiteNumerico(costoInput, 500000, 6);
 
-        const token = sessionStorage.getItem('token');
-        if (!token) {
-            window.location.href = "{% url 'login' %}";
-            return;
+
+
+        nombreInput.addEventListener('input', () => {
+            nombreInput.value = nombreInput.value
+                .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]/g, '')
+                .slice(0, 30);
+
+            limpiarAlerta();
+        });
+
+
+
+        correoInput.addEventListener('input', () => {
+            correoInput.value = correoInput.value.toLowerCase();
+            limpiarAlerta();
+        });
+
+
+        diagnosticoInput.addEventListener('input', () => {
+            if (diagnosticoInput.value.length > 250) {
+                diagnosticoInput.value = diagnosticoInput.value.slice(0, 250);
+            }
+
+            limpiarAlerta();
+        });
+
+
+
+        [telefonoInput, document.getElementById('genero')].forEach(campo => {
+            campo.addEventListener('input', limpiarAlerta);
+            campo.addEventListener('change', limpiarAlerta);
+        });
+
+
+
+        function validarFormulario() {
+
+            const rutNormalizado = validarYNormalizarRut(rutInput.value);
+
+            if (!rutNormalizado) {
+                mostrarAlerta(
+                    'RUT no válido. Verifique el formato y el dígito verificador. Ejemplo: 12345678-5.'
+                );
+                rutInput.focus();
+                return null;
+            }
+
+            rutInput.value = rutNormalizado;
+
+
+            const nombre = nombreInput.value.trim();
+
+            if (
+                nombre.length < 2 ||
+                nombre.length > 30 ||
+                !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+$/.test(nombre)
+            ) {
+                mostrarAlerta(
+                    'Nombre no válido. Use solamente letras, espacios, guiones y apóstrofes. Máximo 30 caracteres.'
+                );
+                nombreInput.focus();
+                return null;
+            }
+
+
+            const edad = Number(edadInput.value);
+
+            if (
+                edadInput.value === '' ||
+                !Number.isInteger(edad) ||
+                edad < 0 ||
+                edad > 100
+            ) {
+                mostrarAlerta('La edad debe estar comprendida entre 0 y 100 años.');
+                edadInput.focus();
+                return null;
+            }
+
+
+            const genero = document.getElementById('genero').value;
+
+            if (!['M', 'F', 'O'].includes(genero)) {
+                mostrarAlerta('Seleccione una opción de género válida.');
+                document.getElementById('genero').focus();
+                return null;
+            }
+
+
+            const telefono = telefonoInput.value.trim();
+
+            if (!/^(\+?56)?\s?0?9\s?[0-9]{8}$/.test(telefono)) {
+                mostrarAlerta(
+                    'Teléfono no válido. Ejemplo: 912345678 o +56912345678.'
+                );
+                telefonoInput.focus();
+                return null;
+            }
+
+
+            const correo = correoInput.value.trim().toLowerCase();
+
+            if (
+                correo.length === 0 ||
+                correo.length > 20 ||
+                !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)
+            ) {
+                mostrarAlerta(
+                    'Correo no válido. Debe ser un correo válido de máximo 20 caracteres.'
+                );
+                correoInput.focus();
+                return null;
+            }
+
+
+            const diagnostico = diagnosticoInput.value.trim();
+
+            if (diagnostico.length === 0 || diagnostico.length > 250) {
+                mostrarAlerta(
+                    'El diagnóstico es obligatorio y no puede superar los 250 caracteres.'
+                );
+                diagnosticoInput.focus();
+                return null;
+            }
+
+
+            const costo = Number(costoInput.value);
+
+            if (
+                costoInput.value === '' ||
+                !Number.isInteger(costo) ||
+                costo < 1000 ||
+                costo > 500000
+            ) {
+                mostrarAlerta(
+                    'El arancel debe estar entre $1.000 y $500.000.'
+                );
+                costoInput.focus();
+                return null;
+            }
+
+
+            return {
+                rut: rutNormalizado,
+                nombre: nombre,
+                edad: edad,
+                genero: genero,
+                telefono: telefono,
+                correo: correo,
+                diagnostico: diagnostico,
+                costo_consulta: costo
+            };
         }
 
-        const datos = {
-            rut: document.getElementById('id_rut').value.trim(),
-            nombre: document.getElementById('id_nombre').value.trim(),
-            edad: parseInt(document.getElementById('id_edad').value, 10),
-            genero: document.getElementById('id_genero').value,
-            correo: document.getElementById('id_correo').value.trim(),
-            telefono: document.getElementById('id_telefono').value.trim(),
-            diagnostico: document.getElementById('id_diagnostico').value.trim(),
-            costo_consulta: parseInt(document.getElementById('id_costo_consulta').value, 10)
-        };
 
-        btnGuardar.disabled = true;
-        btnGuardar.textContent = 'Guardando...';
 
-        try {
-            const respuesta = await fetch('/api/pacientes/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Token ${token}`
-                },
-                body: JSON.stringify(datos)
+        function mostrarErroresAPI(data) {
+
+            const nombresCampos = {
+                rut: 'RUT',
+                nombre: 'Nombre',
+                edad: 'Edad',
+                genero: 'Género',
+                telefono: 'Teléfono',
+                correo: 'Correo electrónico',
+                diagnostico: 'Diagnóstico',
+                costo_consulta: 'Arancel',
+                detail: 'Error'
+            };
+
+            const mensajes = [];
+
+            Object.entries(data).forEach(([campo, errores]) => {
+
+                const texto = Array.isArray(errores)
+                    ? errores.join(' ')
+                    : String(errores);
+
+                mensajes.push(
+                    `${nombresCampos[campo] || campo}: ${texto}`
+                );
+
             });
 
-            if (respuesta.status === 201) {
-                window.location.href = "{% url 'listar_pacientes' %}";
-            } else if (respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
-                window.location.href = "{% url 'login' %}";
-            } else {
-                const errores = await respuesta.json();
-                
-                const lista = document.createElement('ul');
-                lista.className = 'mb-0 ps-3';
+            mostrarAlerta(
+                mensajes.length
+                    ? mensajes.join(' | ')
+                    : 'No se pudo guardar el paciente. Verifique los datos ingresados.'
+            );
+        }
 
-                Object.keys(errores).forEach(campo => {
-                    const item = document.createElement('li');
-                    item.textContent = `${campo}: ${errores[campo].join(', ')}`;
-                    lista.appendChild(item);
+
+
+
+        formulario.addEventListener('submit', async event => {
+
+            event.preventDefault();
+
+            limpiarAlerta();
+
+            const payload = validarFormulario();
+
+            if (!payload) {
+                return;
+            }
+
+
+            btnGuardar.disabled = true;
+
+            btnGuardar.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+
+            try {
+
+                const respuesta = await fetch('/api/pacientes/', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Authorization': `Token ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(payload)
+
                 });
 
-                contenedorErrores.appendChild(lista);
-                contenedorErrores.classList.remove('d-none');
+
+                if (respuesta.status === 201 || respuesta.ok) {
+
+                    window.location.href = '/';
+                    return;
+
+                }
+
+
+                if (respuesta.status === 401 || respuesta.status === 403) {
+
+                    sessionStorage.removeItem('token');
+                    sessionStorage.removeItem('username');
+
+                    window.location.href = '/login/';
+                    return;
+
+                }
+
+
+                const data = await respuesta.json().catch(() => ({
+                    detail: 'Respuesta no válida del servidor.'
+                }));
+
+                mostrarErroresAPI(data);
+
+            } catch (error) {
+
+                mostrarAlerta(
+                    'Error de conexión con el servidor. Intente nuevamente.'
+                );
+
+                console.error('Error al guardar paciente:', error);
+
+            } finally {
+
+                btnGuardar.disabled = false;
+
+                btnGuardar.innerHTML =
+                    '<i class="fa-solid fa-floppy-disk"></i> Guardar';
+
             }
-        } catch (error) {
-            contenedorErrores.textContent = 'Error de conexión con la API.';
-            contenedorErrores.classList.remove('d-none');
-        } finally {
-            btnGuardar.disabled = false;
-            btnGuardar.textContent = 'Guardar Paciente';
-        }
-    });
-</script>
-{% endblock %}
+
+        });
+
+    </script>
+
+</body>
+</html>
