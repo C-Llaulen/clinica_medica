@@ -127,6 +127,11 @@
             box-shadow: 0 4px 12px rgba(20, 141, 141, 0.28);
         }
         .btn-submit:hover { background: var(--teal-dark); }
+        .btn-submit:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
         .alert-error {
             background: #FEF2F2;
             color: #DC2626;
@@ -137,6 +142,7 @@
             margin-bottom: 16px;
             display: none;
             text-align: left;
+            line-height: 1.4;
         }
         .ecg-divider {
             margin-top: 26px;
@@ -197,12 +203,12 @@
         <form id="loginForm">
             <div class="input-group">
                 <i class="fa-regular fa-user icon-left"></i>
-                <input type="text" id="username" placeholder="Usuario" required autocomplete="username">
+                <input type="text" id="username" placeholder="Usuario" maxlength="20" oninput="if(this.value.length > 20) this.value = this.value.slice(0, 20)" required autocomplete="username">
             </div>
 
             <div class="input-group">
                 <i class="fa-solid fa-lock icon-left"></i>
-                <input type="password" id="password" placeholder="Contraseña" required autocomplete="current-password">
+                <input type="password" id="password" placeholder="Contraseña" maxlength="12" oninput="if(this.value.length > 12) this.value = this.value.slice(0, 12)" required autocomplete="current-password">
                 <i class="fa-regular fa-eye-slash toggle-pass" id="togglePassword"></i>
             </div>
 
@@ -227,10 +233,6 @@
             }
         }
 
-        if (sessionStorage.getItem('token')) {
-            navegarSeguro('/');
-        }
-
         const togglePass = document.getElementById('togglePassword');
         const passInput = document.getElementById('password');
         togglePass.addEventListener('click', () => {
@@ -240,12 +242,43 @@
             togglePass.classList.toggle('fa-eye');
         });
 
+        const MAX_INTENTOS = 3;
+        let intentosFallidos = parseInt(sessionStorage.getItem('loginIntentosFallidos') || '0', 10);
+        let bloqueoHasta = parseInt(sessionStorage.getItem('loginBloqueoHasta') || '0', 10);
+
+        const alerta = document.getElementById('alertaError');
+        const btn = document.getElementById('btnIngresar');
+
+        function verificarBloqueo() {
+            const ahora = Date.now();
+            if (bloqueoHasta > ahora) {
+                const segs = Math.ceil((bloqueoHasta - ahora) / 1000);
+                alerta.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Has superado el máximo de 3 intentos fallidos. Intenta nuevamente en <strong>${segs}s</strong>.`;
+                alerta.style.display = 'block';
+                btn.disabled = true;
+                btn.textContent = `Bloqueado (${segs}s)`;
+                setTimeout(verificarBloqueo, 1000);
+                return true;
+            } else if (bloqueoHasta !== 0) {
+                bloqueoHasta = 0;
+                intentosFallidos = 0;
+                sessionStorage.removeItem('loginBloqueoHasta');
+                sessionStorage.removeItem('loginIntentosFallidos');
+                alerta.style.display = 'none';
+                btn.disabled = false;
+                btn.textContent = 'Iniciar Sesión';
+            }
+            return false;
+        }
+
+        verificarBloqueo();
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (verificarBloqueo()) return;
+
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;
-            const alerta = document.getElementById('alertaError');
-            const btn = document.getElementById('btnIngresar');
 
             alerta.style.display = 'none';
             btn.disabled = true;
@@ -254,30 +287,46 @@
             try {
                 const res = await fetch('/api/login/', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
 
                 if (res.status === 429) {
-                    alerta.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Límite de intentos excedido. Espere 1 minuto por seguridad.';
-                    alerta.style.display = 'block';
+                    bloqueoHasta = Date.now() + 60000;
+                    sessionStorage.setItem('loginBloqueoHasta', bloqueoHasta.toString());
+                    verificarBloqueo();
                     return;
                 }
 
                 const data = await res.json();
 
-                if (res.ok && data.token) {
-                    sessionStorage.setItem('token', data.token);
-                    sessionStorage.setItem('username', data.username || username);
+                if (res.ok && data.access) {
+                    sessionStorage.removeItem('loginIntentosFallidos');
+                    sessionStorage.removeItem('loginBloqueoHasta');
+                    localStorage.setItem('access_token', data.access);
+                    localStorage.setItem('refresh_token', data.refresh);
+                    localStorage.setItem('username', data.username || username);
                     navegarSeguro('/');
                 } else {
-                    alerta.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${data.error || 'Credenciales inválidas.'}`;
-                    alerta.style.display = 'block';
+                    intentosFallidos += 1;
+                    sessionStorage.setItem('loginIntentosFallidos', intentosFallidos.toString());
+
+                    if (intentosFallidos >= MAX_INTENTOS) {
+                        bloqueoHasta = Date.now() + 60000;
+                        sessionStorage.setItem('loginBloqueoHasta', bloqueoHasta.toString());
+                        verificarBloqueo();
+                    } else {
+                        const restantes = MAX_INTENTOS - intentosFallidos;
+                        alerta.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${data.error || 'Credenciales inválidas.'}<br><small><strong>Intentos restantes: ${restantes} de ${MAX_INTENTOS}</strong></small>`;
+                        alerta.style.display = 'block';
+                        btn.disabled = false;
+                        btn.textContent = 'Iniciar Sesión';
+                    }
                 }
             } catch (err) {
                 alerta.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error de conexión con el servidor.';
                 alerta.style.display = 'block';
-            } finally {
                 btn.disabled = false;
                 btn.textContent = 'Iniciar Sesión';
             }

@@ -25,8 +25,9 @@
             color: var(--text-dark);
         }
 
+        /* SIDEBAR IZQUIERDO */
         .sidebar {
-            width: 250px;
+            width: 245px;
             background: var(--teal-dark);
             color: #FFFFFF;
             display: flex;
@@ -37,15 +38,27 @@
             top: 0;
             bottom: 0;
             left: 0;
-            z-index: 20;
-            overflow: hidden;
+            z-index: 30;
+            overflow: visible;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar.collapsed {
+            width: 76px;
+            padding: 24px 12px 0;
         }
         .sidebar-brand {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 0 8px 20px;
+            padding: 0 6px 20px;
             border-bottom: 1px solid rgba(255,255,255,0.1);
+            min-height: 61px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 0 0 20px;
         }
         .sidebar-logo {
             width: 40px;
@@ -56,16 +69,62 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .sidebar-brand:hover .sidebar-logo {
+            background: rgba(76, 201, 166, 0.28);
+            transform: scale(1.05);
         }
         .sidebar-brand h2 {
             font-size: 15px;
             font-weight: 700;
             line-height: 1.25;
+            white-space: nowrap;
+            transition: opacity 0.2s ease;
+        }
+        .sidebar.collapsed .sidebar-brand h2,
+        .sidebar.collapsed .sidebar-sub,
+        .sidebar.collapsed .nav-text,
+        .sidebar.collapsed .sidebar-illustration {
+            display: none;
+        }
+        .sidebar-sub-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 6px 14px;
+        }
+        .sidebar.collapsed .sidebar-sub-row {
+            justify-content: center;
+            padding: 10px 0 14px;
         }
         .sidebar-sub {
             font-size: 11px;
             color: #94B8BE;
-            padding: 10px 8px 18px;
+            white-space: nowrap;
+        }
+        .btn-toggle-sidebar {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94B8BE;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .btn-toggle-sidebar:hover {
+            background: var(--teal-primary);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+        .sidebar.collapsed .btn-toggle-sidebar i {
+            transform: rotate(180deg);
         }
         .nav-menu {
             list-style: none;
@@ -74,6 +133,7 @@
             gap: 6px;
             position: relative;
             z-index: 2;
+            margin-top: 8px;
         }
         .nav-item a {
             display: flex;
@@ -87,6 +147,17 @@
             font-weight: 500;
             transition: all 0.2s;
             cursor: pointer;
+            white-space: nowrap;
+        }
+        .sidebar.collapsed .nav-item a {
+            justify-content: center;
+            padding: 12px;
+        }
+        .nav-item a i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
         }
         .nav-item a:hover {
             background: rgba(255,255,255,0.08);
@@ -104,13 +175,19 @@
             pointer-events: none;
         }
 
+        /* CONTENIDO PRINCIPAL */
         .main-wrapper {
-            margin-left: 250px;
+            margin-left: 245px;
             flex: 1;
             display: flex;
             flex-direction: column;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .main-wrapper.expanded {
+            margin-left: 76px;
         }
 
+        /* BARRA SUPERIOR */
         .topbar {
             background: var(--teal-dark);
             height: 64px;
@@ -154,6 +231,7 @@
         }
         .btn-logout:hover { background: rgba(239, 68, 68, 0.85); border-color: transparent; }
 
+        /* BANNER CLÍNICO CON ILUSTRACIÓN HOSPITALARIA */
         .hero-banner {
             background: linear-gradient(90deg, #EDF8F7 0%, #D9F1EF 100%);
             padding: 26px 32px;
@@ -200,6 +278,7 @@
             z-index: 1;
         }
 
+        /* CONTENEDOR DE TARJETAS Y TABLA */
         .content-body {
             padding: 24px 32px 40px;
             display: flex;
@@ -207,6 +286,7 @@
             gap: 24px;
         }
 
+        /* KPI CARDS */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -255,6 +335,7 @@
             opacity: 0.45;
         }
 
+        /* PANEL DE TABLA */
         .table-card {
             background: #FFFFFF;
             border-radius: 16px;
@@ -334,6 +415,7 @@
         }
         .btn-new:hover { background: var(--teal-dark); }
 
+        /* TABLA */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -429,6 +511,7 @@
             color: var(--text-muted);
         }
 
+        /* MODALES */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -478,6 +561,7 @@
             border-color: var(--teal-primary);
         }
 
+        /* FICHA CLÍNICA DETALLE */
         .ficha-profile {
             display: flex;
             align-items: center;
@@ -519,16 +603,16 @@
 
         @media (max-width: 900px) {
             .sidebar { display: none; }
-            .main-wrapper { margin-left: 0; }
+            .main-wrapper, .main-wrapper.expanded { margin-left: 0; }
             .kpi-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-
-    <aside class="sidebar">
+    <!-- MENÚ LATERAL RETRÁCTIL -->
+    <aside class="sidebar" id="sidebar">
         <div>
-            <div class="sidebar-brand">
+            <div class="sidebar-brand" id="brandToggle" title="Clic para contraer o expandir menú">
                 <div class="sidebar-logo">
                     <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
                         <path d="M14 4H22V14H32V22H22V32H14V22H4V14H14V4Z" fill="#4CC9A6"/>
@@ -537,17 +621,23 @@
                 </div>
                 <h2>Centro Médico<br>Metropolitano</h2>
             </div>
-            <p class="sidebar-sub">Sistema Integrado de Fichas Clínicas</p>
+
+            <div class="sidebar-sub-row">
+                <span class="sidebar-sub">Fichas Clínicas</span>
+                <button class="btn-toggle-sidebar" id="toggleSidebarBtn" title="Contraer o expandir menú">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+            </div>
 
             <ul class="nav-menu">
-                <li class="nav-item active"><a href="/"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/crear/"><i class="fa-solid fa-user-plus"></i> Pacientes</a></li>
-                <li class="nav-item"><a onclick="abrirPrimeraFicha()"><i class="fa-solid fa-file-medical"></i> Fichas Clínicas</a></li>
+                <li class="nav-item active"><a href="/" title="Inicio"><i class="fa-solid fa-house"></i> <span class="nav-text">Inicio</span></a></li>
+                <li class="nav-item"><a href="/crear/" title="Pacientes"><i class="fa-solid fa-user-plus"></i> <span class="nav-text">Pacientes</span></a></li>
+                <li class="nav-item"><a onclick="abrirPrimeraFicha()" title="Fichas Clínicas"><i class="fa-solid fa-file-medical"></i> <span class="nav-text">Fichas Clínicas</span></a></li>
             </ul>
         </div>
 
         <div class="sidebar-illustration">
-            <svg width="250" height="125" viewBox="0 0 250 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="245" height="125" viewBox="0 0 250 125" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect x="65" y="42" width="120" height="83" rx="6" fill="#174D57"/>
                 <rect x="95" y="26" width="60" height="22" rx="4" fill="#1C5C68"/>
                 <rect x="121" y="30" width="8" height="14" rx="1.5" fill="#4CC9A6"/>
@@ -564,7 +654,8 @@
         </div>
     </aside>
 
-    <div class="main-wrapper">
+    <!-- ÁREA PRINCIPAL -->
+    <div class="main-wrapper" id="mainWrapper">
         <header class="topbar">
             <div class="session-pill">
                 <i class="fa-solid fa-user-doctor" style="color: var(--teal-primary);"></i>
@@ -672,6 +763,7 @@
                                 <th>Nombre del Paciente</th>
                                 <th>Edad</th>
                                 <th>Género</th>
+                                <th>Contacto</th>
                                 <th>Diagnóstico</th>
                                 <th>Arancel</th>
                                 <th>Acción</th>
@@ -679,7 +771,7 @@
                         </thead>
                         <tbody id="tablaPacientesBody">
                             <tr>
-                                <td colspan="7" style="text-align:center; padding: 30px; color: #64748B;">
+                                <td colspan="8" style="text-align:center; padding: 30px; color: #64748B;">
                                     Cargando fichas clínicas...
                                 </td>
                             </tr>
@@ -695,11 +787,16 @@
         </main>
     </div>
 
+    <!-- MODAL DE FICHA CLÍNICA DETALLADA CON SELECTOR -->
     <div class="modal-overlay" id="modalFicha">
         <div class="modal-card">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-file-medical" style="color: var(--teal-primary);"></i> Ficha Clínica del Paciente</h3>
                 <button onclick="cerrarModalFicha()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
+            </div>
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Seleccionar Paciente para Revisar:</label>
+                <select id="selectorFichaPaciente" onchange="abrirModalFicha(parseInt(this.value))" style="width: 100%; padding: 9px 12px; border: 1.5px solid var(--border-light); border-radius: 9px; font-size: 13.5px; background: #F8FAFC; color: var(--teal-dark); font-weight: 600;"></select>
             </div>
             <div class="ficha-profile">
                 <div class="ficha-avatar"><i class="fa-solid fa-user"></i></div>
@@ -718,6 +815,14 @@
                     <span id="fichaArancel" style="color:#0D9488;">$0</span>
                 </div>
                 <div class="ficha-row">
+                    <span><i class="fa-solid fa-phone" style="color:var(--teal-primary);"></i> Teléfono</span>
+                    <span id="fichaTelefono">-</span>
+                </div>
+                <div class="ficha-row">
+                    <span><i class="fa-solid fa-envelope" style="color:var(--teal-primary);"></i> Correo</span>
+                    <span id="fichaCorreo">-</span>
+                </div>
+                <div class="ficha-row">
                     <span><i class="fa-solid fa-shield-halved" style="color:var(--teal-primary);"></i> Protocolo</span>
                     <span>Ley 20.584 - Activo</span>
                 </div>
@@ -728,6 +833,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE EDICIÓN COMPLETO -->
     <div class="modal-overlay" id="modalEditar">
         <div class="modal-card">
             <div class="modal-header">
@@ -739,23 +845,39 @@
                 <div class="modal-grid">
                     <div class="form-group">
                         <label>RUT *</label>
-                        <input type="text" id="editRut" maxlength="10" required>
+                        <input type="text" id="editRut" placeholder="Sin puntos y con guion (12345678-9)" maxlength="10" oninput="formatearRut(this)" required>
                     </div>
                     <div class="form-group">
                         <label>Nombre Completo *</label>
-                        <input type="text" id="editNombre" maxlength="20" required>
+                        <input type="text" id="editNombre" placeholder="Ingrese nombre y apellido" maxlength="20" required>
                     </div>
                     <div class="form-group">
                         <label>Edad *</label>
-                        <input type="number" id="editEdad" min="0" max="100" required>
+                        <input type="number" id="editEdad" placeholder="Ingrese edad (0 a 100)" min="0" max="100" oninput="if(this.value > 100) this.value = 100; if(this.value < 0) this.value = 0;" required>
                     </div>
                     <div class="form-group">
-                        <label>Arancel ($) *</label>
-                        <input type="number" id="editCosto" min="0" required>
+                        <label>Género *</label>
+                        <select id="editGenero" style="padding: 10px 12px; border: 1.5px solid var(--border-light); border-radius: 9px; font-size: 13.5px; background: #fff;" required>
+                            <option value="M">Masculino (M)</option>
+                            <option value="F">Femenino (F)</option>
+                            <option value="O">Otro (O)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono *</label>
+                        <input type="tel" id="editTelefono" placeholder="9 dígitos (9XXXXXXXX)" maxlength="9" pattern="9[0-9]{8}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Electrónico *</label>
+                        <input type="email" id="editCorreo" placeholder="correo@dominio.cl" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arancel ($) * <small style="color:var(--text-muted); font-weight:400;">(Máx. $500.000)</small></label>
+                        <input type="number" id="editCosto" placeholder="Monto hasta 500000" min="0" max="500000" oninput="limitarArancel(this)" required>
                     </div>
                     <div class="form-group full">
-                        <label>Diagnóstico *</label>
-                        <textarea id="editDiagnostico" rows="3" required></textarea>
+                        <label>Diagnóstico * <small style="color:var(--text-muted); font-weight:400;">(Máx. 250 caracteres)</small></label>
+                        <textarea id="editDiagnostico" rows="2" maxlength="250" placeholder="Ingrese diagnóstico clínico (máx. 250 caracteres)" required></textarea>
                     </div>
                 </div>
                 <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
@@ -766,15 +888,52 @@
         </div>
     </div>
 
+    <!-- TOAST DE NOTIFICACIÓN -->
     <div id="toastMsg" style="display:none; position:fixed; bottom:24px; right:24px; background:var(--teal-dark); color:#fff; padding:14px 20px; border-radius:12px; font-size:13.5px; font-weight:500; box-shadow:0 10px 25px rgba(0,0,0,0.2); z-index:1000; align-items:center; gap:10px;">
         <i class="fa-solid fa-circle-info" style="color:var(--teal-accent);"></i>
         <span id="toastText"></span>
     </div>
 
     <script>
-        function mostrarNotificacion(mensaje) {
+        function formatearRut(input) {
+            let limpio = input.value.replace(/[^0-9kK]/g, '').toUpperCase().slice(0, 9);
+            if (limpio.length > 1) {
+                input.value = limpio.slice(0, -1) + '-' + limpio.slice(-1);
+            } else {
+                input.value = limpio;
+            }
+        }
+
+        function limitarArancel(input) {
+            let val = input.value.replace(/[^0-9]/g, '');
+            if (val !== '' && parseInt(val, 10) > 500000) {
+                val = '500000';
+            }
+            input.value = val;
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const mainWrapper = document.getElementById('mainWrapper');
+        const toggleBtn = document.getElementById('toggleSidebarBtn');
+        const brandToggle = document.getElementById('brandToggle');
+
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            mainWrapper.classList.add('expanded');
+        }
+
+        function alternarSidebar() {
+            sidebar.classList.toggle('collapsed');
+            mainWrapper.classList.toggle('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        toggleBtn.addEventListener('click', alternarSidebar);
+        brandToggle.addEventListener('click', alternarSidebar);
+
+        function mostrarNotificacion(texto) {
             const toast = document.getElementById('toastMsg');
-            document.getElementById('toastText').textContent = mensaje;
+            document.getElementById('toastText').textContent = texto;
             toast.style.display = 'flex';
             setTimeout(() => { toast.style.display = 'none'; }, 3500);
         }
@@ -791,39 +950,78 @@
             }
         }
 
-        const token = sessionStorage.getItem('token');
+        let accessToken = localStorage.getItem('access_token');
+        const refreshToken = localStorage.getItem('refresh_token');
         const esEntornoHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-        if (!token && esEntornoHttp && window.location.hostname !== '') {
+        if (!accessToken && esEntornoHttp && window.location.hostname !== '') {
             navegarSeguro('/login/');
         }
 
-        const username = sessionStorage.getItem('username');
+        const username = localStorage.getItem('username');
         if (username) {
             document.getElementById('userLabel').textContent = `Sesión: ${username}`;
+        }
+
+        async function renovarAccessToken() {
+            if (!refreshToken) return false;
+            try {
+                const res = await fetch('/api/token/refresh/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refresh: refreshToken })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    accessToken = data.access;
+                    localStorage.setItem('access_token', data.access);
+                    if (data.refresh) {
+                        localStorage.setItem('refresh_token', data.refresh);
+                    }
+                    return true;
+                }
+            } catch (e) {
+                console.error('Error renovando token:', e);
+            }
+            return false;
+        }
+
+        async function fetchConJWT(url, opciones = {}) {
+            const headers = {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
+                'Content-Type': 'application/json',
+                ...(opciones.headers || {})
+            };
+            let res = await fetch(url, { ...opciones, credentials: 'same-origin', headers });
+
+            if (res.status === 401) {
+                const renovado = await renovarAccessToken();
+                if (renovado) {
+                    headers['Authorization'] = 'Bearer ' + localStorage.getItem('access_token');
+                    res = await fetch(url, { ...opciones, credentials: 'same-origin', headers });
+                } else {
+                    await cerrarSesion();
+                }
+            }
+            return res;
         }
 
         let listaPacientes = [];
 
         async function cargarPacientes() {
-            if (!esEntornoHttp || !token) {
+            if (!esEntornoHttp || !accessToken) {
                 listaPacientes = [
-                    { id: 1, rut: '6000000-K', nombre: 'Juan Perez', edad: 56, genero: 'M', diagnostico: 'revisión', costo_consulta: 111111 }
+                    { id: 1, rut: '6000000-K', nombre: 'Juan Perez', edad: 56, genero: 'M', telefono: '912345678', correo: 'ppp@gmail.cl', diagnostico: 'revisión', costo_consulta: 111111 }
                 ];
                 renderizarTabla(listaPacientes);
                 return;
             }
 
             try {
-                const res = await fetch('/api/pacientes/', {
-                    headers: {
-                        'Authorization': 'Token ' + token,
-                        'Content-Type': 'application/json'
-                    }
-                });
+                const res = await fetchConJWT('/api/pacientes/');
 
                 if (res.status === 401 || res.status === 403) {
-                    cerrarSesion();
+                    await cerrarSesion();
                     return;
                 }
 
@@ -841,7 +1039,7 @@
             document.getElementById('contadorFooter').textContent = `${datos.length} paciente(s) registrado(s)`;
 
             if (!datos.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 28px; color: #64748B;">No hay pacientes registrados aún.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 28px; color: #64748B;">No hay pacientes registrados aún.</td></tr>`;
                 return;
             }
 
@@ -851,6 +1049,10 @@
                     <td style="font-weight: 700; color: var(--teal-dark);">${p.nombre}</td>
                     <td>${p.edad} años</td>
                     <td><span class="badge-gender">${p.genero || 'M'}</span></td>
+                    <td style="font-size: 12.5px; color: var(--text-muted);">
+                        <div><i class="fa-solid fa-phone" style="color:var(--teal-primary);"></i> ${p.telefono || '-'}</div>
+                        <div>${p.correo || '-'}</div>
+                    </td>
                     <td>${p.diagnostico}</td>
                     <td class="arancel-text">$${Number(p.costo_consulta).toLocaleString('es-CL')}</td>
                     <td>
@@ -887,12 +1089,19 @@
         }
 
         function abrirModalFicha(id) {
+            const selector = document.getElementById('selectorFichaPaciente');
+            selector.innerHTML = listaPacientes.map(item =>
+                `<option value="${item.id}" ${item.id === id ? 'selected' : ''}>${item.nombre} (${item.rut})</option>`
+            ).join('');
+
             const p = listaPacientes.find(item => item.id === id);
             if (!p) return;
             document.getElementById('fichaNombre').textContent = p.nombre;
-            document.getElementById('fichaSub').textContent = `RUT: ${p.rut}  |  Edad: ${p.edad} años  |  Género: ${p.genero || 'Masculino'}`;
+            document.getElementById('fichaSub').textContent = `RUT: ${p.rut}  |  Edad: ${p.edad} años  |  Género: ${p.genero || 'M'}`;
             document.getElementById('fichaDiagnostico').textContent = p.diagnostico;
             document.getElementById('fichaArancel').textContent = `$${Number(p.costo_consulta).toLocaleString('es-CL')}`;
+            document.getElementById('fichaTelefono').textContent = p.telefono || 'No registrado';
+            document.getElementById('fichaCorreo').textContent = p.correo || 'No registrado';
             document.getElementById('modalFicha').style.display = 'flex';
         }
 
@@ -902,9 +1111,8 @@
 
         async function eliminarPaciente(id, nombre) {
             try {
-                const res = await fetch(`/api/pacientes/${id}/`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': 'Token ' + token }
+                const res = await fetchConJWT(`/api/pacientes/${id}/`, {
+                    method: 'DELETE'
                 });
 
                 if (res.status === 204 || res.ok) {
@@ -927,6 +1135,9 @@
             document.getElementById('editRut').value = p.rut;
             document.getElementById('editNombre').value = p.nombre;
             document.getElementById('editEdad').value = p.edad;
+            document.getElementById('editGenero').value = p.genero || 'M';
+            document.getElementById('editTelefono').value = p.telefono || '';
+            document.getElementById('editCorreo').value = p.correo || '';
             document.getElementById('editCosto').value = p.costo_consulta;
             document.getElementById('editDiagnostico').value = p.diagnostico;
             document.getElementById('modalEditar').style.display = 'flex';
@@ -943,17 +1154,16 @@
                 rut: document.getElementById('editRut').value.trim(),
                 nombre: document.getElementById('editNombre').value.trim(),
                 edad: parseInt(document.getElementById('editEdad').value),
+                genero: document.getElementById('editGenero').value,
+                telefono: document.getElementById('editTelefono').value.trim(),
+                correo: document.getElementById('editCorreo').value.trim(),
                 costo_consulta: parseInt(document.getElementById('editCosto').value),
                 diagnostico: document.getElementById('editDiagnostico').value.trim()
             };
 
             try {
-                const res = await fetch(`/api/pacientes/${id}/`, {
+                const res = await fetchConJWT(`/api/pacientes/${id}/`, {
                     method: 'PUT',
-                    headers: {
-                        'Authorization': 'Token ' + token,
-                        'Content-Type': 'application/json'
-                    },
                     body: JSON.stringify(payload)
                 });
 
@@ -974,9 +1184,27 @@
             }
         });
 
-        function cerrarSesion() {
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('username');
+        async function cerrarSesion() {
+            const access = localStorage.getItem('access_token');
+            const refresh = localStorage.getItem('refresh_token');
+            if (access) {
+                try {
+                    await fetch('/api/logout/', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Authorization': 'Bearer ' + access,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ refresh })
+                    });
+                } catch (e) {
+                    console.warn('No se pudo notificar cierre de sesión al servidor:', e);
+                }
+            }
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('username');
             navegarSeguro('/login/');
         }
 
