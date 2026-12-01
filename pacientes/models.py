@@ -1,4 +1,6 @@
 from django.db import models
+from django.conf import settings
+from django.utils import timezone
 from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
 from .validators import validar_rut, normalizar_rut
 
@@ -45,3 +47,46 @@ class Paciente(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.rut})"
+
+
+class SesionClinica(models.Model):
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='sesiones_clinicas',
+        verbose_name="Usuario"
+    )
+    session_key = models.CharField(
+        max_length=64,
+        unique=True,
+        verbose_name="ID de Sesión (Cookie)"
+    )
+    activa = models.BooleanField(
+        default=True,
+        verbose_name="Sesión Activa"
+    )
+    fecha_inicio = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Inicio de Sesión"
+    )
+    fecha_expiracion = models.DateTimeField(
+        verbose_name="Fecha de Expiración"
+    )
+    fecha_cierre = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="Fecha de Revocación / Cierre"
+    )
+
+    def esta_vigente(self):
+        return self.activa and self.fecha_expiracion > timezone.now()
+
+    def revocar(self):
+        self.activa = False
+        self.fecha_cierre = timezone.now()
+        self.save(update_fields=['activa', 'fecha_cierre'])
+
+    def __str__(self):
+        estado = "Activa" if self.esta_vigente() else "Inactiva/Revocada"
+        return f"{self.usuario.username} - {self.session_key[:10]}... ({estado})"
